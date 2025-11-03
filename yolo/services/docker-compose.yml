@@ -1,0 +1,57 @@
+services:
+  yolo_train:
+    build:
+      context: ./yolov8n
+      dockerfile: Dockerfile
+    container_name: YOLOTrain
+    shm_size: '3.5gb'
+    command: bash -c "yolo detect train model=$DEFAULT_FILE data=$DATA imgsz=$IMGSZ batch=$BS device=$DEVICE project=$PROJECT epochs=$EPOCHS exist_ok=True"
+    env_file:
+      - .env
+    volumes:
+      - ${DATASET_PATH}:/app/dataset
+      - ${OUTPUT_PATH}:/app/output
+    deploy:
+      resources:
+        reservations:
+          devices:
+          - driver: nvidia
+            device_ids: [ '0' ]
+            capabilities: [ gpu ]
+    
+  yolo_val:
+    build:
+      context: ./yolov8n
+      dockerfile: Dockerfile
+    container_name: YOLOVal
+    command: bash -c "yolo detect val model=$OUT_FILE data=$DATA imgsz=$IMGSZ batch=$BS device=$DEVICE project=$PROJECT exist_ok=True"
+    env_file:
+      - .env
+    volumes:
+      - ${DATASET_PATH}:/app/dataset
+      - ${OUTPUT_PATH}:/app/output
+    depends_on:
+      yolo_train:
+        condition: service_completed_successfully
+    deploy:
+        resources:
+          reservations:
+            devices:
+            - driver: nvidia
+              device_ids: [ '0' ]
+              capabilities: [ gpu ]
+
+  yolo_export:
+    build:
+      context: ./yolov8n
+      dockerfile: Dockerfile
+    container_name: YOLOExport
+    command: bash -c "yolo export model=$OUT_FILE format=tflite"
+    env_file:
+      - .env
+    volumes:
+      - ${DATASET_PATH}:/app/dataset
+      - ${OUTPUT_PATH}:/app/output
+    depends_on:
+      yolo_val:
+        condition: service_completed_successfully

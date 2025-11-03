@@ -1,0 +1,16 @@
+description: Ultralytics best model trained on /app/dataset/data.yaml
+author: Ultralytics
+license: AGPL-3.0 https://ultralytics.com/license
+date: '2025-11-01T11:07:16.441058'
+version: 8.0.186
+stride: 32
+task: detect
+batch: 1
+imgsz:
+- 416
+- 416
+names:
+  0: toothbrush
+  1: toothpaste
+  2: soap
+  3: liquid soap
